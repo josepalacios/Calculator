@@ -1,5 +1,4 @@
-﻿using StringCalculator.Core.Exceptions;
-using StringCalculator.Core.Interfaces;
+﻿using StringCalculator.Core.Interfaces;
 
 namespace StringCalculator.Core.Services
 {
@@ -12,10 +11,7 @@ namespace StringCalculator.Core.Services
 
             var parts = numbers.Split(',');
 
-            // Requirement 1: Maximum 2 numbers
-            if (parts.Length > 2)
-                throw new TooManyNumbersException(parts.Length);
-
+            // Requirement 2: No maximum constraint removed
             var sum = 0;
             foreach (var part in parts)
             {
