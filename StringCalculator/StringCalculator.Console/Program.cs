@@ -1,11 +1,12 @@
-﻿using StringCalculator.Core.Exceptions;
-using StringCalculator.Core.Services;
+﻿using StringCalculator.Core.Services;
+using StringCalculator.Core.Exceptions;
 
 var calculator = new StringCalculator.Core.Services.StringCalculator();
 
 Console.WriteLine("String Calculator - Enter comma or newline separated numbers");
 Console.WriteLine("Examples: 20, 1,5000, 1\\n2,3");
 Console.WriteLine("Note: Negative numbers are not allowed");
+Console.WriteLine("Note: Numbers greater than 1000 will be ignored");
 Console.WriteLine("Note: Use \\n for newline in input");
 Console.WriteLine();
 

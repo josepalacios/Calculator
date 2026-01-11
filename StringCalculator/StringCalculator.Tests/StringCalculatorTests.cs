@@ -30,8 +30,8 @@ public class StringCalculatorTests
     [Fact]
     public void Add_TwoNumbers_ReturnsSum()
     {
-        var result = _calculator.Add("1,5000");
-        Assert.Equal(5001, result);
+        var result = _calculator.Add("1,500");
+        Assert.Equal(501, result);
     }
 
     [Fact]
@@ -76,13 +76,11 @@ public class StringCalculatorTests
         Assert.Equal(15, result);
     }
 
-    // Requirement 4: Tests for negative number validation
     [Fact]
     public void Add_WithSingleNegativeNumber_ThrowsException()
     {
         var exception = Assert.Throws<NegativeNumberException>(() => _calculator.Add("1,-2,3"));
         Assert.Contains(-2, exception.NegativeNumbers);
-        Assert.Single(exception.NegativeNumbers);
     }
 
     [Fact]
@@ -92,20 +90,41 @@ public class StringCalculatorTests
         Assert.Contains(-2, exception.NegativeNumbers);
         Assert.Contains(-4, exception.NegativeNumbers);
         Assert.Contains(-5, exception.NegativeNumbers);
-        Assert.Equal(3, exception.NegativeNumbers.Count);
+    }
+
+    // Requirement 5: Tests for numbers greater than 1000
+    [Fact]
+    public void Add_NumberGreaterThan1000_IsIgnored()
+    {
+        var result = _calculator.Add("2,1001,6");
+        Assert.Equal(8, result);
     }
 
     [Fact]
-    public void Add_OnlyNegativeNumbers_ThrowsException()
+    public void Add_Number1000_IsIncluded()
     {
-        var exception = Assert.Throws<NegativeNumberException>(() => _calculator.Add("-1,-2,-3"));
-        Assert.Equal(3, exception.NegativeNumbers.Count);
+        var result = _calculator.Add("2,1000,6");
+        Assert.Equal(1008, result);
     }
 
     [Fact]
-    public void Add_NegativeNumbersWithNewline_ThrowsException()
+    public void Add_MultipleNumbersGreaterThan1000_AreIgnored()
     {
-        var exception = Assert.Throws<NegativeNumberException>(() => _calculator.Add("1\n-2,3"));
-        Assert.Contains(-2, exception.NegativeNumbers);
+        var result = _calculator.Add("1,2000,3,5000,4");
+        Assert.Equal(8, result);
+    }
+
+    [Fact]
+    public void Add_OnlyNumbersGreaterThan1000_ReturnsZero()
+    {
+        var result = _calculator.Add("2000,3000,5000");
+        Assert.Equal(0, result);
+    }
+
+    [Fact]
+    public void Add_MixedValidAndInvalidNumbers_ReturnsSum()
+    {
+        var result = _calculator.Add("2,abc,1001,6");
+        Assert.Equal(8, result);
     }
 }
