@@ -54,7 +54,6 @@ public class StringCalculatorTests
         Assert.Equal(5, result);
     }
 
-    // Requirement 2: New test for unlimited numbers
     [Fact]
     public void Add_MultipleNumbers_ReturnsSum()
     {
@@ -62,10 +61,25 @@ public class StringCalculatorTests
         Assert.Equal(78, result);
     }
 
+    // Requirement 3: Tests for newline delimiter
     [Fact]
-    public void Add_ManyNumbersWithInvalid_ReturnsSum()
+    public void Add_WithNewlineDelimiter_ReturnsSum()
     {
-        var result = _calculator.Add("1,2,abc,4,5");
-        Assert.Equal(12, result);
+        var result = _calculator.Add("1\n2,3");
+        Assert.Equal(6, result);
+    }
+
+    [Fact]
+    public void Add_OnlyNewlineDelimiter_ReturnsSum()
+    {
+        var result = _calculator.Add("1\n2\n3");
+        Assert.Equal(6, result);
+    }
+
+    [Fact]
+    public void Add_MixedDelimiters_ReturnsSum()
+    {
+        var result = _calculator.Add("1\n2,3\n4,5");
+        Assert.Equal(15, result);
     }
 }

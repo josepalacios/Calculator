@@ -9,9 +9,10 @@ namespace StringCalculator.Core.Services
             if (string.IsNullOrEmpty(numbers))
                 return 0;
 
-            var parts = numbers.Split(',');
+            // Requirement 3: Support both comma and newline as delimiters
+            var delimiters = new[] { ",", "\n" };
+            var parts = numbers.Split(delimiters, StringSplitOptions.None);
 
-            // Requirement 2: No maximum constraint removed
             var sum = 0;
             foreach (var part in parts)
             {
