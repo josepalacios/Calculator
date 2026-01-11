@@ -1,4 +1,5 @@
-﻿using StringCalculator.Core.Interfaces;
+﻿using StringCalculator.Core.Exceptions;
+using StringCalculator.Core.Interfaces;
 
 namespace StringCalculator.Core.Services
 {
@@ -9,17 +10,23 @@ namespace StringCalculator.Core.Services
             if (string.IsNullOrEmpty(numbers))
                 return 0;
 
-            // Requirement 3: Support both comma and newline as delimiters
             var delimiters = new[] { ",", "\n" };
             var parts = numbers.Split(delimiters, StringSplitOptions.None);
 
-            var sum = 0;
+            var parsedNumbers = new List<int>();
             foreach (var part in parts)
             {
-                sum += ParseNumber(part);
+                parsedNumbers.Add(ParseNumber(part));
             }
 
-            return sum;
+            // Requirement 4: Check for negative numbers
+            var negatives = parsedNumbers.Where(n => n < 0).ToList();
+            if (negatives.Any())
+            {
+                throw new NegativeNumberException(negatives);
+            }
+
+            return parsedNumbers.Sum();
         }
 
         private int ParseNumber(string value)

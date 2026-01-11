@@ -1,5 +1,6 @@
-﻿using Xunit;
+﻿using StringCalculator.Core.Exceptions;
 using StringCalculator.Core.Services;
+using Xunit;
 
 namespace StringCalculator.Tests;
 
@@ -34,13 +35,6 @@ public class StringCalculatorTests
     }
 
     [Fact]
-    public void Add_TwoNumbersWithNegative_ReturnsSum()
-    {
-        var result = _calculator.Add("4,-3");
-        Assert.Equal(1, result);
-    }
-
-    [Fact]
     public void Add_MissingNumber_ConvertsToZero()
     {
         var result = _calculator.Add("5,");
@@ -61,7 +55,6 @@ public class StringCalculatorTests
         Assert.Equal(78, result);
     }
 
-    // Requirement 3: Tests for newline delimiter
     [Fact]
     public void Add_WithNewlineDelimiter_ReturnsSum()
     {
@@ -81,5 +74,38 @@ public class StringCalculatorTests
     {
         var result = _calculator.Add("1\n2,3\n4,5");
         Assert.Equal(15, result);
+    }
+
+    // Requirement 4: Tests for negative number validation
+    [Fact]
+    public void Add_WithSingleNegativeNumber_ThrowsException()
+    {
+        var exception = Assert.Throws<NegativeNumberException>(() => _calculator.Add("1,-2,3"));
+        Assert.Contains(-2, exception.NegativeNumbers);
+        Assert.Single(exception.NegativeNumbers);
+    }
+
+    [Fact]
+    public void Add_WithMultipleNegativeNumbers_ThrowsExceptionWithAllNegatives()
+    {
+        var exception = Assert.Throws<NegativeNumberException>(() => _calculator.Add("1,-2,3,-4,-5"));
+        Assert.Contains(-2, exception.NegativeNumbers);
+        Assert.Contains(-4, exception.NegativeNumbers);
+        Assert.Contains(-5, exception.NegativeNumbers);
+        Assert.Equal(3, exception.NegativeNumbers.Count);
+    }
+
+    [Fact]
+    public void Add_OnlyNegativeNumbers_ThrowsException()
+    {
+        var exception = Assert.Throws<NegativeNumberException>(() => _calculator.Add("-1,-2,-3"));
+        Assert.Equal(3, exception.NegativeNumbers.Count);
+    }
+
+    [Fact]
+    public void Add_NegativeNumbersWithNewline_ThrowsException()
+    {
+        var exception = Assert.Throws<NegativeNumberException>(() => _calculator.Add("1\n-2,3"));
+        Assert.Contains(-2, exception.NegativeNumbers);
     }
 }
