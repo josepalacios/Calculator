@@ -34,15 +34,20 @@ namespace StringCalculator.Core.Services
 
         private (string[] delimiters, string numbers) ParseDelimiters(string input)
         {
-            // Requirement 7: Check for custom delimiter with brackets: //[{delimiter}]\n
+            // Requirement 8: Check for multiple custom delimiters: //[delim1][delim2]...\n
             if (input.StartsWith("//["))
             {
-                var match = Regex.Match(input, @"^//\[(.+?)\]\n");
+                var match = Regex.Match(input, @"^//(\[.+?\])+\n");
                 if (match.Success)
                 {
-                    var delimiter = match.Groups[1].Value;
+                    var delimiterSection = match.Value;
+                    var delimiterMatches = Regex.Matches(delimiterSection, @"\[(.+?)\]");
+                    var customDelimiters = delimiterMatches
+                        .Select(m => m.Groups[1].Value)
+                        .ToArray();
+
                     var numbersString = input.Substring(match.Length);
-                    return (new[] { delimiter }, numbersString);
+                    return (customDelimiters, numbersString);
                 }
             }
 
