@@ -1,12 +1,14 @@
 ﻿using StringCalculator.Core.Services;
 using StringCalculator.Core.Exceptions;
 
+
 var calculator = new StringCalculator.Core.Services.StringCalculator();
 
 Console.WriteLine("String Calculator - Enter numbers with custom or default delimiters");
 Console.WriteLine("Examples:");
 Console.WriteLine("  Default: 1,2,3 or 1\\n2,3");
-Console.WriteLine("  Custom: //#\\n2#5 or //;\\n1;2;3");
+Console.WriteLine("  Custom (single char): //#\\n2#5");
+Console.WriteLine("  Custom (any length): //[***]\\n11***22***33");
 Console.WriteLine();
 Console.WriteLine("Rules:");
 Console.WriteLine("  - Negative numbers are not allowed");

@@ -1,5 +1,6 @@
 ﻿using StringCalculator.Core.Exceptions;
 using StringCalculator.Core.Interfaces;
+using System.Text.RegularExpressions;
 
 namespace StringCalculator.Core.Services
 {
@@ -10,7 +11,7 @@ namespace StringCalculator.Core.Services
             if (string.IsNullOrEmpty(numbers))
                 return 0;
 
-            // Requirement 6: Parse custom delimiter
+            // Parse custom or default delimiters
             var (delimiters, numbersString) = ParseDelimiters(numbers);
 
             var parts = numbersString.Split(delimiters, StringSplitOptions.None);
@@ -21,7 +22,7 @@ namespace StringCalculator.Core.Services
                 parsedNumbers.Add(ParseNumber(part));
             }
 
-            // Requirement 4: Check for negative numbers
+            // Check for negative numbers
             var negatives = parsedNumbers.Where(n => n < 0).ToList();
             if (negatives.Any())
             {
@@ -33,6 +34,18 @@ namespace StringCalculator.Core.Services
 
         private (string[] delimiters, string numbers) ParseDelimiters(string input)
         {
+            // Requirement 7: Check for custom delimiter with brackets: //[{delimiter}]\n
+            if (input.StartsWith("//["))
+            {
+                var match = Regex.Match(input, @"^//\[(.+?)\]\n");
+                if (match.Success)
+                {
+                    var delimiter = match.Groups[1].Value;
+                    var numbersString = input.Substring(match.Length);
+                    return (new[] { delimiter }, numbersString);
+                }
+            }
+
             // Requirement 6: Check for custom delimiter format: //{delimiter}\n
             if (input.StartsWith("//"))
             {
@@ -57,7 +70,7 @@ namespace StringCalculator.Core.Services
             if (!int.TryParse(value.Trim(), out var number))
                 return 0;
 
-            // Requirement 5: Ignore numbers greater than 1000
+            // Ignore numbers greater than 1000
             if (number > 1000)
                 return 0;
 

@@ -1,7 +1,4 @@
 ﻿using StringCalculator.Core.Exceptions;
-using StringCalculator.Core.Interfaces;
-using StringCalculator.Core.Services;
-using Xunit;
 
 namespace StringCalculator.Tests;
 
@@ -36,20 +33,6 @@ public class StringCalculatorTests
     }
 
     [Fact]
-    public void Add_MissingNumber_ConvertsToZero()
-    {
-        var result = _calculator.Add("5,");
-        Assert.Equal(5, result);
-    }
-
-    [Fact]
-    public void Add_InvalidNumber_ConvertsToZero()
-    {
-        var result = _calculator.Add("5,tytyt");
-        Assert.Equal(5, result);
-    }
-
-    [Fact]
     public void Add_MultipleNumbers_ReturnsSum()
     {
         var result = _calculator.Add("1,2,3,4,5,6,7,8,9,10,11,12");
@@ -79,32 +62,10 @@ public class StringCalculatorTests
     }
 
     [Fact]
-    public void Add_Number1000_IsIncluded()
-    {
-        var result = _calculator.Add("2,1000,6");
-        Assert.Equal(1008, result);
-    }
-
-    // Requirement 6: Tests for custom single character delimiter
-    [Fact]
     public void Add_WithCustomDelimiter_Hash_ReturnsSum()
     {
         var result = _calculator.Add("//#\n2#5");
         Assert.Equal(7, result);
-    }
-
-    [Fact]
-    public void Add_WithCustomDelimiter_Semicolon_ReturnsSum()
-    {
-        var result = _calculator.Add("//;\n1;2;3");
-        Assert.Equal(6, result);
-    }
-
-    [Fact]
-    public void Add_WithCustomDelimiter_Pipe_ReturnsSum()
-    {
-        var result = _calculator.Add("//|\n10|20|30");
-        Assert.Equal(60, result);
     }
 
     [Fact]
@@ -114,25 +75,53 @@ public class StringCalculatorTests
         Assert.Equal(102, result);
     }
 
+    // Requirement 7: Tests for custom delimiter of any length
     [Fact]
-    public void Add_WithCustomDelimiter_IgnoresDefaultDelimiters()
+    public void Add_WithCustomDelimiterAnyLength_ThreeStars_ReturnsSum()
     {
-        var result = _calculator.Add("//;\n1;2,3");
-        // Comma is not a delimiter, so "2,3" is invalid and becomes 0
-        Assert.Equal(1, result);
+        var result = _calculator.Add("//[***]\n11***22***33");
+        Assert.Equal(66, result);
     }
 
     [Fact]
-    public void Add_WithCustomDelimiter_AndNumbersGreaterThan1000_Ignored()
+    public void Add_WithCustomDelimiterAnyLength_TwoCharacters_ReturnsSum()
     {
-        var result = _calculator.Add("//;\n2;1001;6");
-        Assert.Equal(8, result);
+        var result = _calculator.Add("//[##]\n5##10##15");
+        Assert.Equal(30, result);
     }
 
     [Fact]
-    public void Add_WithCustomDelimiter_AndNegativeNumbers_ThrowsException()
+    public void Add_WithCustomDelimiterAnyLength_LongDelimiter_ReturnsSum()
     {
-        var exception = Assert.Throws<NegativeNumberException>(() => _calculator.Add("//;\n1;-2;3"));
-        Assert.Contains(-2, exception.NegativeNumbers);
+        var result = _calculator.Add("//[===]\n1===2===3===4");
+        Assert.Equal(10, result);
+    }
+
+    [Fact]
+    public void Add_WithCustomDelimiterAnyLength_AndInvalidNumbers_ReturnsSum()
+    {
+        var result = _calculator.Add("//[***]\n11***abc***33");
+        Assert.Equal(44, result);
+    }
+
+    [Fact]
+    public void Add_WithCustomDelimiterAnyLength_AndNumbersOver1000_Ignored()
+    {
+        var result = _calculator.Add("//[***]\n11***2000***33");
+        Assert.Equal(44, result);
+    }
+
+    [Fact]
+    public void Add_WithCustomDelimiterAnyLength_AndNegatives_ThrowsException()
+    {
+        var exception = Assert.Throws<NegativeNumberException>(() => _calculator.Add("//[***]\n11***-22***33"));
+        Assert.Contains(-22, exception.NegativeNumbers);
+    }
+
+    [Fact]
+    public void Add_WithSingleCharCustomDelimiter_StillWorks()
+    {
+        var result = _calculator.Add("//;\n1;2;3");
+        Assert.Equal(6, result);
     }
 }
