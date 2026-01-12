@@ -7,6 +7,13 @@ namespace StringCalculator.Core.Services
 {
     public class StringCalculator : ICalculator
     {
+        private readonly CalculatorOptions _options;
+
+        public StringCalculator(CalculatorOptions? options = null)
+        {
+            _options = options ?? new CalculatorOptions();
+        }
+
         public CalculationResult Calculate(string numbers)
         {
             if (string.IsNullOrEmpty(numbers))
@@ -23,11 +30,14 @@ namespace StringCalculator.Core.Services
                 parsedNumbers.Add(ParseNumber(part));
             }
 
-            // Check for negative numbers
-            var negatives = parsedNumbers.Where(n => n < 0).ToList();
-            if (negatives.Any())
+            // Check for negative numbers if enabled
+            if (_options.DenyNegativeNumbers)
             {
-                throw new NegativeNumberException(negatives);
+                var negatives = parsedNumbers.Where(n => n < 0).ToList();
+                if (negatives.Any())
+                {
+                    throw new NegativeNumberException(negatives);
+                }
             }
 
             var result = parsedNumbers.Sum();
@@ -81,8 +91,8 @@ namespace StringCalculator.Core.Services
                 }
             }
 
-            // Default delimiters
-            return (new[] { ",", "\n" }, input);
+            // Default delimiters (comma and alternate delimiter from options)
+            return (new[] { ",", _options.AlternateDelimiter }, input);
         }
 
         private int ParseNumber(string value)
@@ -93,8 +103,8 @@ namespace StringCalculator.Core.Services
             if (!int.TryParse(value.Trim(), out var number))
                 return 0;
 
-            // Ignore numbers greater than 1000
-            if (number > 1000)
+            // Ignore numbers greater than upper bound from options
+            if (number > _options.UpperBound)
                 return 0;
 
             return number;

@@ -1,5 +1,6 @@
 ﻿using StringCalculator.Core.Exceptions;
 using StringCalculator.Core.Interfaces;
+using StringCalculator.Core.Models;
 using System.Text.RegularExpressions;
 
 namespace StringCalculator.Tests;
@@ -117,5 +118,53 @@ public class StringCalculatorTests
         var result = _calculator.Calculate("//[*][%]\n10*20%30");
         Assert.Equal("10+20+30 = 60", result.Formula);
         Assert.Equal(60, result.Result);
+    }
+
+    // Stretch Goal 3: Tests for configurable options
+    [Fact]
+    public void Calculate_WithCustomUpperBound_IgnoresNumbersAboveBound()
+    {
+        var options = new CalculatorOptions { UpperBound = 100 };
+        var calculator = new Core.Services.StringCalculator(options);
+
+        var result = calculator.Calculate("50,101,25");
+        Assert.Equal(75, result.Result);
+        Assert.Equal("50+0+25 = 75", result.Formula);
+    }
+
+    [Fact]
+    public void Calculate_WithNegativesAllowed_AcceptsNegativeNumbers()
+    {
+        var options = new CalculatorOptions { DenyNegativeNumbers = false };
+        var calculator = new Core.Services.StringCalculator(options);
+
+        var result = calculator.Calculate("10,-5,3");
+        Assert.Equal(8, result.Result);
+        Assert.Equal("10+-5+3 = 8", result.Formula);
+    }
+
+    [Fact]
+    public void Calculate_WithCustomAlternateDelimiter_UsesCustomDelimiter()
+    {
+        var options = new CalculatorOptions { AlternateDelimiter = ";" };
+        var calculator = new Core.Services.StringCalculator(options);
+
+        var result = calculator.Calculate("1;2,3");
+        Assert.Equal(6, result.Result);
+    }
+
+    [Fact]
+    public void Calculate_WithAllOptionsCustomized_WorksCorrectly()
+    {
+        var options = new CalculatorOptions
+        {
+            UpperBound = 50,
+            DenyNegativeNumbers = false,
+            AlternateDelimiter = ";"
+        };
+        var calculator = new Core.Services.StringCalculator(options);
+
+        var result = calculator.Calculate("10;-5,100");
+        Assert.Equal(5, result.Result); // 10 + (-5) + 0 (100 > 50)
     }
 }
