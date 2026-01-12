@@ -24,8 +24,9 @@ input = input.Replace("\\n", "\n");
 
 try
 {
-    var result = calculator.Add(input);
-    Console.WriteLine($"Result: {result}");
+    var result = calculator.Calculate(input);
+    Console.WriteLine($"Formula: {result.Formula}");
+    Console.WriteLine($"Result: {result.Result}");
 }
 catch (NegativeNumberException ex)
 {

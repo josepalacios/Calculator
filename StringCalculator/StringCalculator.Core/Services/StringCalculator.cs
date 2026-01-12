@@ -1,15 +1,16 @@
 ﻿using StringCalculator.Core.Exceptions;
 using StringCalculator.Core.Interfaces;
+using StringCalculator.Core.Models;
 using System.Text.RegularExpressions;
 
 namespace StringCalculator.Core.Services
 {
     public class StringCalculator : ICalculator
     {
-        public int Add(string numbers)
+        public CalculationResult Calculate(string numbers)
         {
             if (string.IsNullOrEmpty(numbers))
-                return 0;
+                return new CalculationResult(0, "0 = 0");
 
             // Parse custom or default delimiters
             var (delimiters, numbersString) = ParseDelimiters(numbers);
@@ -29,12 +30,29 @@ namespace StringCalculator.Core.Services
                 throw new NegativeNumberException(negatives);
             }
 
-            return parsedNumbers.Sum();
+            var result = parsedNumbers.Sum();
+            var formula = BuildFormula(parsedNumbers, result);
+
+            return new CalculationResult(result, formula);
+        }
+
+        public int Add(string numbers)
+        {
+            return Calculate(numbers).Result;
+        }
+
+        private string BuildFormula(List<int> numbers, int result)
+        {
+            if (!numbers.Any())
+                return "0 = 0";
+
+            var numbersString = string.Join("+", numbers);
+            return $"{numbersString} = {result}";
         }
 
         private (string[] delimiters, string numbers) ParseDelimiters(string input)
         {
-            // Requirement 8: Check for multiple custom delimiters: //[delim1][delim2]...\n
+            // Check for multiple custom delimiters: //[delim1][delim2]...\n
             if (input.StartsWith("//["))
             {
                 var match = Regex.Match(input, @"^//(\[.+?\])+\n");
@@ -51,7 +69,7 @@ namespace StringCalculator.Core.Services
                 }
             }
 
-            // Requirement 6: Check for custom delimiter format: //{delimiter}\n
+            // Check for custom delimiter format: //{delimiter}\n
             if (input.StartsWith("//"))
             {
                 var newlineIndex = input.IndexOf('\n');

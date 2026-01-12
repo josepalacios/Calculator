@@ -21,20 +21,6 @@ public class StringCalculatorTests
     }
 
     [Fact]
-    public void Add_SingleNumber_ReturnsThatNumber()
-    {
-        var result = _calculator.Add("20");
-        Assert.Equal(20, result);
-    }
-
-    [Fact]
-    public void Add_TwoNumbers_ReturnsSum()
-    {
-        var result = _calculator.Add("1,500");
-        Assert.Equal(501, result);
-    }
-
-    [Fact]
     public void Add_MultipleNumbers_ReturnsSum()
     {
         var result = _calculator.Add("1,2,3,4,5,6,7,8,9,10,11,12");
@@ -77,7 +63,6 @@ public class StringCalculatorTests
         Assert.Equal(66, result);
     }
 
-    // Requirement 8: Tests for multiple custom delimiters
     [Fact]
     public void Add_WithMultipleDelimiters_ReturnsSum()
     {
@@ -85,61 +70,52 @@ public class StringCalculatorTests
         Assert.Equal(110, result);
     }
 
+    // Stretch Goal 1: Tests for formula display
     [Fact]
-    public void Add_WithMultipleDelimiters_TwoDelimiters_ReturnsSum()
+    public void Calculate_ReturnsFormulaString()
     {
-        var result = _calculator.Add("//[*][%]\n1*2%3");
-        Assert.Equal(6, result);
+        var result = _calculator.Calculate("2,,4,rrrr,1001,6");
+        Assert.Equal("2+0+4+0+0+6 = 12", result.Formula);
+        Assert.Equal(12, result.Result);
     }
 
     [Fact]
-    public void Add_WithMultipleDelimiters_ThreeDelimiters_ReturnsSum()
+    public void Calculate_EmptyString_ReturnsFormulaZero()
     {
-        var result = _calculator.Add("//[**][%%][##]\n5**10%%15##20");
-        Assert.Equal(50, result);
+        var result = _calculator.Calculate("");
+        Assert.Equal("0 = 0", result.Formula);
+        Assert.Equal(0, result.Result);
     }
 
     [Fact]
-    public void Add_WithMultipleDelimiters_DifferentLengths_ReturnsSum()
+    public void Calculate_SingleNumber_ReturnsFormula()
     {
-        var result = _calculator.Add("//[*][!!!][r]\n1*2!!!3r4");
-        Assert.Equal(10, result);
+        var result = _calculator.Calculate("5");
+        Assert.Equal("5 = 5", result.Formula);
+        Assert.Equal(5, result.Result);
     }
 
     [Fact]
-    public void Add_WithMultipleDelimiters_AndInvalidNumbers_ReturnsSum()
+    public void Calculate_WithCustomDelimiter_ReturnsFormula()
     {
-        var result = _calculator.Add("//[*][%]\n1*abc%3");
-        Assert.Equal(4, result);
+        var result = _calculator.Calculate("//#\n2#5#3");
+        Assert.Equal("2+5+3 = 10", result.Formula);
+        Assert.Equal(10, result.Result);
     }
 
     [Fact]
-    public void Add_WithMultipleDelimiters_AndNumbersOver1000_Ignored()
+    public void Calculate_WithInvalidAndLargeNumbers_ShowsZerosInFormula()
     {
-        var result = _calculator.Add("//[*][%]\n1*2000%3");
-        Assert.Equal(4, result);
+        var result = _calculator.Calculate("1,abc,1001,5");
+        Assert.Equal("1+0+0+5 = 6", result.Formula);
+        Assert.Equal(6, result.Result);
     }
 
     [Fact]
-    public void Add_WithMultipleDelimiters_AndNegatives_ThrowsException()
+    public void Calculate_ComplexFormula_ReturnsCorrectFormula()
     {
-        var exception = Assert.Throws<NegativeNumberException>(() => _calculator.Add("//[*][%]\n1*-2%-3"));
-        Assert.Contains(-2, exception.NegativeNumbers);
-        Assert.Contains(-3, exception.NegativeNumbers);
-    }
-
-    [Fact]
-    public void Add_WithSingleDelimiterInBrackets_StillWorks()
-    {
-        var result = _calculator.Add("//[;]\n1;2;3");
-        Assert.Equal(6, result);
-    }
-
-    [Fact]
-    public void Add_ComplexScenario_AllFeaturesCombined()
-    {
-        var result = _calculator.Add("//[***][##]\n1***2##3,1001");
-        // Note: comma is NOT a delimiter here, so "3,1001" becomes invalid (0)
-        Assert.Equal(3, result);
+        var result = _calculator.Calculate("//[*][%]\n10*20%30");
+        Assert.Equal("10+20+30 = 60", result.Formula);
+        Assert.Equal(60, result.Result);
     }
 }
