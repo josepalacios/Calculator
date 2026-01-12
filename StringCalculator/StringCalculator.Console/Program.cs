@@ -3,11 +3,15 @@ using StringCalculator.Core.Exceptions;
 
 var calculator = new StringCalculator.Core.Services.StringCalculator();
 
-Console.WriteLine("String Calculator - Enter comma or newline separated numbers");
-Console.WriteLine("Examples: 20, 1,5000, 1\\n2,3");
-Console.WriteLine("Note: Negative numbers are not allowed");
-Console.WriteLine("Note: Numbers greater than 1000 will be ignored");
-Console.WriteLine("Note: Use \\n for newline in input");
+Console.WriteLine("String Calculator - Enter numbers with custom or default delimiters");
+Console.WriteLine("Examples:");
+Console.WriteLine("  Default: 1,2,3 or 1\\n2,3");
+Console.WriteLine("  Custom: //#\\n2#5 or //;\\n1;2;3");
+Console.WriteLine();
+Console.WriteLine("Rules:");
+Console.WriteLine("  - Negative numbers are not allowed");
+Console.WriteLine("  - Numbers greater than 1000 will be ignored");
+Console.WriteLine("  - Use \\n for newline in input");
 Console.WriteLine();
 
 Console.Write("Enter numbers: ");
@@ -25,7 +29,6 @@ catch (NegativeNumberException ex)
 {
     Console.ForegroundColor = ConsoleColor.Red;
     Console.WriteLine($"Error: {ex.Message}");
-    Console.WriteLine($"Negative numbers found: {string.Join(", ", ex.NegativeNumbers)}");
     Console.ResetColor();
 }
 catch (Exception ex)

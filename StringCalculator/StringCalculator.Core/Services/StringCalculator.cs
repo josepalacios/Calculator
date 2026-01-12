@@ -10,8 +10,10 @@ namespace StringCalculator.Core.Services
             if (string.IsNullOrEmpty(numbers))
                 return 0;
 
-            var delimiters = new[] { ",", "\n" };
-            var parts = numbers.Split(delimiters, StringSplitOptions.None);
+            // Requirement 6: Parse custom delimiter
+            var (delimiters, numbersString) = ParseDelimiters(numbers);
+
+            var parts = numbersString.Split(delimiters, StringSplitOptions.None);
 
             var parsedNumbers = new List<int>();
             foreach (var part in parts)
@@ -27,6 +29,24 @@ namespace StringCalculator.Core.Services
             }
 
             return parsedNumbers.Sum();
+        }
+
+        private (string[] delimiters, string numbers) ParseDelimiters(string input)
+        {
+            // Requirement 6: Check for custom delimiter format: //{delimiter}\n
+            if (input.StartsWith("//"))
+            {
+                var newlineIndex = input.IndexOf('\n');
+                if (newlineIndex > 2)
+                {
+                    var delimiter = input.Substring(2, newlineIndex - 2);
+                    var numbersString = input.Substring(newlineIndex + 1);
+                    return (new[] { delimiter }, numbersString);
+                }
+            }
+
+            // Default delimiters
+            return (new[] { ",", "\n" }, input);
         }
 
         private int ParseNumber(string value)
