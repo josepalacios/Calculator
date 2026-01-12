@@ -1,17 +1,22 @@
-﻿using StringCalculator.Core.Exceptions;
-using StringCalculator.Core.Interfaces;
+﻿using StringCalculator.Core.Interfaces;
 using StringCalculator.Core.Models;
-using System.Text.RegularExpressions;
 
 namespace StringCalculator.Core.Services
 {
     public class StringCalculator : ICalculator
     {
-        private readonly CalculatorOptions _options;
+        private readonly IDelimiterParser _delimiterParser;
+        private readonly INumberParser _numberParser;
+        private readonly INumberValidator _validator;
 
-        public StringCalculator(CalculatorOptions? options = null)
+        public StringCalculator(
+            IDelimiterParser delimiterParser,
+            INumberParser numberParser,
+            INumberValidator validator)
         {
-            _options = options ?? new CalculatorOptions();
+            _delimiterParser = delimiterParser;
+            _numberParser = numberParser;
+            _validator = validator;
         }
 
         public CalculationResult Calculate(string numbers)
@@ -19,26 +24,17 @@ namespace StringCalculator.Core.Services
             if (string.IsNullOrEmpty(numbers))
                 return new CalculationResult(0, "0 = 0");
 
-            // Parse custom or default delimiters
-            var (delimiters, numbersString) = ParseDelimiters(numbers);
+            var (delimiters, numbersString) = _delimiterParser.Parse(numbers);
 
             var parts = numbersString.Split(delimiters, StringSplitOptions.None);
 
             var parsedNumbers = new List<int>();
             foreach (var part in parts)
             {
-                parsedNumbers.Add(ParseNumber(part));
+                parsedNumbers.Add(_numberParser.Parse(part));
             }
 
-            // Check for negative numbers if enabled
-            if (_options.DenyNegativeNumbers)
-            {
-                var negatives = parsedNumbers.Where(n => n < 0).ToList();
-                if (negatives.Any())
-                {
-                    throw new NegativeNumberException(negatives);
-                }
-            }
+            _validator.Validate(parsedNumbers);
 
             var result = parsedNumbers.Sum();
             var formula = BuildFormula(parsedNumbers, result);
@@ -58,56 +54,6 @@ namespace StringCalculator.Core.Services
 
             var numbersString = string.Join("+", numbers);
             return $"{numbersString} = {result}";
-        }
-
-        private (string[] delimiters, string numbers) ParseDelimiters(string input)
-        {
-            // Check for multiple custom delimiters: //[delim1][delim2]...\n
-            if (input.StartsWith("//["))
-            {
-                var match = Regex.Match(input, @"^//(\[.+?\])+\n");
-                if (match.Success)
-                {
-                    var delimiterSection = match.Value;
-                    var delimiterMatches = Regex.Matches(delimiterSection, @"\[(.+?)\]");
-                    var customDelimiters = delimiterMatches
-                        .Select(m => m.Groups[1].Value)
-                        .ToArray();
-
-                    var numbersString = input.Substring(match.Length);
-                    return (customDelimiters, numbersString);
-                }
-            }
-
-            // Check for custom delimiter format: //{delimiter}\n
-            if (input.StartsWith("//"))
-            {
-                var newlineIndex = input.IndexOf('\n');
-                if (newlineIndex > 2)
-                {
-                    var delimiter = input.Substring(2, newlineIndex - 2);
-                    var numbersString = input.Substring(newlineIndex + 1);
-                    return (new[] { delimiter }, numbersString);
-                }
-            }
-
-            // Default delimiters (comma and alternate delimiter from options)
-            return (new[] { ",", _options.AlternateDelimiter }, input);
-        }
-
-        private int ParseNumber(string value)
-        {
-            if (string.IsNullOrWhiteSpace(value))
-                return 0;
-
-            if (!int.TryParse(value.Trim(), out var number))
-                return 0;
-
-            // Ignore numbers greater than upper bound from options
-            if (number > _options.UpperBound)
-                return 0;
-
-            return number;
         }
     }
 }

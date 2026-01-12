@@ -1,8 +1,11 @@
-﻿using StringCalculator.Core.Services;
+﻿// Parse command line arguments
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using StringCalculator.Core.Exceptions;
+using StringCalculator.Core.Interfaces;
 using StringCalculator.Core.Models;
+using StringCalculator.Core.Services;
 
-// Parse command line arguments
 var options = new CalculatorOptions();
 var showHelp = false;
 
@@ -15,7 +18,6 @@ for (int i = 0; i < args.Length; i++)
             if (i + 1 < args.Length)
             {
                 var delimiter = args[++i];
-                // Handle special escape sequences
                 options.AlternateDelimiter = delimiter
                     .Replace("\\n", "\n")
                     .Replace("\\t", "\t")
@@ -69,31 +71,33 @@ if (showHelp)
     Console.WriteLine("OPTIONS:");
     Console.WriteLine("  -d, --alternate-delimiter <delimiter>");
     Console.WriteLine("      Set alternate delimiter (default: \\n)");
-    Console.WriteLine("      Examples: -d \";\"  or  -d \"\\t\"");
     Console.WriteLine();
     Console.WriteLine("  -n, --allow-negatives");
     Console.WriteLine("      Allow negative numbers in calculations");
-    Console.WriteLine("      (by default, negative numbers throw an error)");
     Console.WriteLine();
     Console.WriteLine("  -u, --upper-bound <number>");
     Console.WriteLine("      Set upper bound for valid numbers (default: 1000)");
-    Console.WriteLine("      Numbers above this value will be ignored");
-    Console.WriteLine("      Example: -u 500");
     Console.WriteLine();
     Console.WriteLine("  -h, --help");
     Console.WriteLine("      Show this help message");
     Console.WriteLine();
-    Console.WriteLine("EXAMPLES:");
-    Console.WriteLine("  StringCalculator");
-    Console.WriteLine("  StringCalculator --allow-negatives");
-    Console.WriteLine("  StringCalculator --upper-bound 500");
-    Console.WriteLine("  StringCalculator -d \";\" -u 2000 -n");
-    Console.WriteLine();
-    Console.WriteLine("Press Ctrl+C to exit the calculator");
     return 0;
 }
 
-var calculator = new StringCalculator.Core.Services.StringCalculator(options);
+// Build host with Dependency Injection
+var builder = Host.CreateApplicationBuilder();
+
+// Register services with DI container
+builder.Services.AddSingleton(options);
+builder.Services.AddSingleton<IDelimiterParser, DelimiterParser>();
+builder.Services.AddSingleton<INumberParser, NumberParser>();
+builder.Services.AddSingleton<INumberValidator, NegativeNumberValidator>();
+builder.Services.AddSingleton<ICalculator, StringCalculator.Core.Services.StringCalculator>();
+
+var host = builder.Build();
+
+// Get calculator from DI container
+var calculator = host.Services.GetRequiredService<ICalculator>();
 
 Console.WriteLine("==============================================");
 Console.WriteLine("       STRING CALCULATOR");
